@@ -28,7 +28,7 @@ interface Invitation {
   events: Celebration[]
   story: { title: string; text: string; image: number }[]
   gallery: { src: string; alt: string }[]
-  rsvp: { enabled: boolean; endpoint: string }
+  rsvp: { enabled: boolean; endpoint: string; maxGuests: number }
   music: { enabled: boolean; source: string }
   siteUrl: string
   socialImage: string
@@ -36,7 +36,6 @@ interface Invitation {
 
 export const invitation: Invitation = config
 export const names = [invitation.couple.brideName, invitation.couple.groomName].join(' & ')
-export const invitationId = names + '-' + invitation.event.date
 
 export function displayDate(event: Celebration = invitation.event, weekday = false) {
   return new Intl.DateTimeFormat('en-GB', {

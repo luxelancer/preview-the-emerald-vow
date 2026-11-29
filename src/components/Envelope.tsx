@@ -1,8 +1,8 @@
-import { Bouquet, Icon, Specks } from './Ornaments'
-import { invitation, names, displayDate } from '../data'
+import { Bouquet, Icon } from './Ornaments'
+import { displayDate, invitation, names } from '../data'
 
 const flap = 'M2 3H598V169 Q592 190 562 189 Q550 212 518 207 Q499 231 468 224 Q443 250 412 242 Q391 269 354 261 Q323 277 300 302 Q277 277 246 261 Q209 269 188 242 Q157 250 132 224 Q101 231 82 207 Q50 212 38 189 Q8 190 2 169Z'
-type Props = { opening: boolean; open: () => void }
+type Props = { opening: boolean; open: () => void; onOpened: () => void }
 
 function Flap() {
   return (
@@ -28,16 +28,20 @@ function Flap() {
   )
 }
 
-export function Cover({ opening, open }: Props) {
+export function Cover({ opening, open, onOpened }: Props) {
   return (
     <main className={'cover' + (opening ? ' is-opening' : '')} aria-label={names + ' invitation'} id="cover">
       <button id="cover-start" className={'stationery' + (opening ? ' opening' : '')}
         aria-label={'Open the invitation for ' + names} aria-disabled={opening} onClick={open}>
-        <span className="envelope-object">
+        <span className="envelope-object" onAnimationEnd={event => {
+          if (event.target === event.currentTarget && event.animationName === 'finish-envelope') onOpened()
+        }}>
           <span className="back-paper" />
-          <span className="inner-card">
-            <small>Together with our families</small><b>{names}</b><span>{displayDate()}</span>
-          </span>
+          {opening && <span className="invitation-insert" aria-hidden="true">
+            <span className="insert-blessing">Together with our families</span>
+            <span className="insert-names">{names}</span>
+            <span className="insert-date">{displayDate()}</span>
+          </span>}
           <span className="pocket">
             <span className="pocket-inner" />
             <Bouquet className="pocket-flower" />
@@ -49,7 +53,6 @@ export function Cover({ opening, open }: Props) {
           <Flap />
           <span className="wax"><span>{invitation.couple.initials}</span></span>
         </span>
-        <Specks />
       </button>
     </main>
   )

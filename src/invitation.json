@@ -62,6 +62,7 @@
     }
   ],
   "rsvp": {
+    "maxGuests": 10,
     "enabled": true,
     "endpoint": "/api/rsvp"
   },

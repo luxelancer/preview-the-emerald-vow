@@ -1,3 +1,5 @@
+import invitation from '../src/invitation.json' with { type: 'json' }
+
 export const insertReply = 'INSERT INTO responses (id,name,phone,attending,guests,message) VALUES (?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING'
 
 export function replyFields(data) {
@@ -8,6 +10,6 @@ export function replyFields(data) {
   if (typeof phone !== 'string' || (phone && !/^\+?[0-9() .-]{6,24}$/.test(phone))) return null
   if (typeof message !== 'string' || message.length > 1200) return null
   if (!['yes','no'].includes(attendance) || !Number.isInteger(guests)) return null
-  if (attendance === 'yes' ? guests < 1 || guests > 20 : guests !== 0) return null
+  if (attendance === 'yes' ? guests < 1 || guests > invitation.rsvp.maxGuests : guests !== 0) return null
   return [id, name.trim(), phone, attendance === 'yes' ? 1 : 0, guests, message.trim()]
 }

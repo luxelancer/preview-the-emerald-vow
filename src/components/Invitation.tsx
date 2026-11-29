@@ -68,13 +68,35 @@ function Closing({replay}:{replay:()=>void}){
     </div><p className="feedback" role="status">{feedback}</p><Brand/></footer>
 }
 
-export function InvitationContent({replay}:{replay:()=>void}){
+export function InvitationContent({replay,preview=false}:{replay:()=>void;preview?:boolean}){
   useEffect(()=>{
-    if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return
-    const elements=[...document.querySelectorAll<HTMLElement>('.reveal')]
-    const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}},{threshold:.07})
-    elements.forEach(el=>{el.classList.add('observed');observer.observe(el)})
+    if(preview||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue
+        target.classList.add(target.classList.contains('reveal') ? 'visible' : 'text-arrived')
+        observer.unobserve(target)
+      }
+    }, { threshold: .07 })
+
+    document.querySelectorAll('.reveal').forEach(element => {
+      element.classList.add('observed')
+      observer.observe(element)
+    })
+    const text = '.invitation .panel:not(.hero) :is(h2, h3, p, blockquote), .closing > :is(h2, p):not(.feedback)'
+    document.querySelectorAll(text).forEach(element => observer.observe(element))
     return ()=>observer.disconnect()
-  },[])
-  return <><main className="invitation"><Hero/><div className="spread"><Couple/><Story/></div><div className="spread"><Events/><Gallery/></div><Message/>{invitation.rsvp.enabled&&<Rsvp/>}</main><Closing replay={replay}/></>
+  },[preview])
+  return <>
+    <main className="invitation" inert={preview}>
+      <Hero/>
+      {!preview && <>
+        <div className="spread"><Couple/><Story/></div>
+        <div className="spread"><Events/><Gallery/></div>
+        <Message/>
+        {invitation.rsvp.enabled && <Rsvp/>}
+      </>}
+    </main>
+    {!preview && <Closing replay={replay}/>}
+  </>
 }

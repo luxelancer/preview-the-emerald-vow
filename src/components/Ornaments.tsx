@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 type IconName = 'hand'|'music'|'muted'|'right'|'left'|'down'|'envelope'|'heart'|'flower'|'calendar'|'gallery'|'feather'|'check'|'close'|'copy'|'share'|'replay'|'pin'|'clock'|'spark'|'expand'
 const paths:Record<IconName,React.ReactNode> = {
  hand:<><path d="M9 13V6a1.4 1.4 0 0 1 2.8 0v5-1a1.4 1.4 0 0 1 2.8 0v1a1.3 1.3 0 0 1 2.6 0v1.2a1.3 1.3 0 0 1 2.6 0v4c0 3.8-2.1 5.8-5.4 5.8h-1.2c-2 0-3.8-1.4-5.2-3.5l-3.4-5a1.5 1.5 0 0 1 2.2-1.9L9 14"/><path d="M5.3 7a5 5 0 1 1 10 0"/></>,
@@ -20,5 +19,4 @@ export function Icon({name,size=18}:{name:IconName,size?:number}) { return <svg 
 export function Divider() {return <div className="divider" aria-hidden="true"><i/><svg width="50" height="16" viewBox="0 0 50 16" fill="none" stroke="currentColor"><path d="M1 8c9-8 13 10 21 0C15 1 10 5 13 8s7 0 10-3m4 0c4 3 7 6 10 3s-2-7-9 0c8 10 12-8 21 0"/><path d="m25 4 3 4-3 4-3-4z"/></svg><i/></div>}
 export function Bouquet({className=''}:{className?:string}){return <img className={'bouquet '+className} src="/assets/botanical/hibiscus.webp" alt="" aria-hidden="true" draggable="false"/>}
 export function Brand(){return <span className="brand"><svg width="34" height="35" viewBox="0 0 40 42" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.15"><path d="M20 36C4 31 3 17 3 12c10 0 15 9 17 16C21 17 28 12 37 12c-1 14-8 21-17 24Z"/><path d="M20 33C8 22 13 10 20 3c8 10 11 20 0 30Zm0 3C8 36 3 31 1 25c8 0 13 5 19 11Zm0 0c12 0 17-5 19-11-8 0-13 5-19 11Z"/></svg>Luxelancer</span>}
-export function Specks(){return <div aria-hidden="true" className="specks">{Array.from({length:16},(_,i)=><i key={i} style={{'--x':(i*37%97)+'%','--y':(i*53%93)+'%','--delay':i*.055+'s'} as CSSProperties}/>)}</div>}
 
