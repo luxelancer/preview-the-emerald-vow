@@ -8,8 +8,10 @@ function Flap() {
   return (
     <span className="flap" aria-hidden="true">
       <span className="flap-surface">
-        <img className="flap-leaves" src="/assets/botanical/engraving.svg" alt="" />
-        <Bouquet className="flap-flower" />
+        <span className="flap-botanical">
+          <img className="flap-branch" src="/assets/botanical/engraving.svg" alt="" draggable={false} />
+          <Bouquet className="flap-flower" />
+        </span>
       </span>
       <svg className="flap-art" viewBox="0 0 600 306" preserveAspectRatio="none">
         <defs>

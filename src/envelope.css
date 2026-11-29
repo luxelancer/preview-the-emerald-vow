@@ -38,6 +38,7 @@
   padding: 0;
   isolation: isolate;
   --seal-size: min(36vw, 23vh, 215px);
+  --flower-gap: clamp(5px, 1vmin, 10px);
 }
 .stationery:focus-visible {
   outline-offset: -6px;
@@ -69,9 +70,9 @@
   border-radius: 6px;
 }
 .pocket-flower {
-  left: 8px;
-  bottom: 8px;
-  width: min(68vw, 52vh);
+  left: calc(5px + var(--flower-gap));
+  bottom: calc(5px + var(--flower-gap));
+  width: min(58%, 46vh);
 }
 .flap {
   z-index: 4;
@@ -91,23 +92,32 @@
   background-image: var(--grain), linear-gradient(140deg, #354831, #233923 45%, #15261b);
   background-size: 160px, cover;
 }
-.flap-flower {
-  top: 3%;
-  left: max(10px, 1.6%);
-  width: min(75vw, 57vh);
-  transform: scaleY(-1);
-}
-.flap-leaves {
+.flap-botanical {
   position: absolute;
-  left: max(10px, 1.6%);
-  top: 3%;
-  width: min(61vw, 40vh);
+  pointer-events: none;
+  /* The inner foil line sits at x=5, y=4 in the 600 × 306 flap. */
+  top: calc(1.31% + var(--flower-gap));
+  left: calc(.83% + var(--flower-gap));
+  width: min(64%, 54vh, calc(100% - 180px));
+}
+.flap-branch {
+  position: absolute;
+  left: 17%;
+  top: 28%;
+  width: 80%;
   height: auto;
+  transform-origin: top left;
+  transform: rotate(9deg);
+}
+.flap-botanical .flap-flower {
+  position: relative;
+  width: 100%;
+  transform: scaleY(-1);
 }
 .wax {
   z-index: 5;
   left: 50%;
-  top: 46%;
+  top: calc(46% + clamp(10px, 3vh, 30px));
   width: var(--seal-size);
   aspect-ratio: 1;
   display: grid;
