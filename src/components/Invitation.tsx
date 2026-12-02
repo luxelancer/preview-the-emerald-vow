@@ -1,22 +1,43 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { invitation, displayDate, displayTime, names, type Celebration } from '../data'
-import { Brand, Bouquet, Divider, Icon } from './Ornaments'
+import { Brand, Bouquet, Divider, FoilMonogram, Icon } from './Ornaments'
+import { TemplePortrait } from './TemplePortrait'
 import { Gallery } from './Gallery'
 import { Rsvp } from './Rsvp'
 
 function Countdown({event=invitation.event}:{event?:Celebration}){
   const [now,setNow]=useState(Date.now)
-  useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);return ()=>clearInterval(timer)},[])
+  const anchor=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    let timer:number|undefined
+    let inView=true
+    function sync(){
+      clearInterval(timer)
+      if(inView && !document.hidden){
+        setNow(Date.now())
+        timer=window.setInterval(()=>setNow(Date.now()),1000)
+      }
+    }
+    const observer='IntersectionObserver' in window ? new IntersectionObserver(([entry])=>{
+      inView=entry.isIntersecting
+      sync()
+    }) : null
+    if(anchor.current)observer?.observe(anchor.current)
+    sync()
+    document.addEventListener('visibilitychange',sync)
+    return ()=>{clearInterval(timer);observer?.disconnect();document.removeEventListener('visibilitychange',sync)}
+  },[])
   const seconds=Math.max(0,Math.floor((Date.parse(event.date)-now)/1000))
-  if(now>=Date.parse(event.date))return <p className="event-state">{now>=Date.parse(event.end)?'Thank you for celebrating with us.':'The celebration has begun.'}</p>
+  if(now>=Date.parse(event.date))return <div ref={anchor}><p className="event-state">{now>=Date.parse(event.end)?'Thank you for celebrating with us.':'The celebration has begun.'}</p></div>
   const values=[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60]
-  return <div className="countdown" role="timer" aria-label={'Time until '+event.title}>{['Days','Hours','Minutes','Seconds'].map((label,i)=><span key={label}><b key={values[i]}>{String(values[i]).padStart(2,'0')}</b><small>{label}</small></span>)}</div>
+  return <div ref={anchor} className="countdown" role="timer" aria-label={'Time until '+event.title}>{['Days','Hours','Minutes','Seconds'].map((label,i)=><span key={label}><b key={values[i]}>{String(values[i]).padStart(2,'0')}</b><small>{label}</small></span>)}</div>
 }
 
 function Hero(){
   const {couple,event}=invitation
   return <section id="announcement" className="hero ivory panel" tabIndex={-1}>
     <Bouquet className="corner-tl"/><Bouquet className="corner-br"/>
+    <span className="blessing-petals" aria-hidden="true"><i/><i/><i/></span>
     <div className="hero-copy"><p>Together with our families</p><h1><span>{couple.brideName}</span><em>&amp;</em><span>{couple.groomName}</span></h1><p>Invite you to celebrate<br/> their {event.occasion}</p><Divider/><Countdown/>
     <div className="hero-details"><span><Icon name="calendar"/>{displayDate(event,true)}</span><span><Icon name="clock"/>{displayTime()} onwards</span><span><Icon name="pin"/>{event.city}</span></div>
     <a className="explore" href="#couple"><span><Icon name="down"/></span>Scroll to explore</a></div>
@@ -25,7 +46,7 @@ function Hero(){
 function Couple(){
   const c=invitation.couple
   return <section id="couple" className="panel couple-section"><Bouquet className="corner-tl"/><h2>Our Couple</h2><Divider/>
-    <div className="portraits">{[[c.brideName,c.bridePortrait,c.brideIntroduction],[c.groomName,c.groomPortrait,c.groomIntroduction]].map(([name,src,intro])=><figure key={src} className="reveal"><div className="portrait-frame"><img src={src} alt={name} width="460" height="600" loading="lazy"/></div><figcaption><h3>{name}</h3><p>{intro}</p></figcaption></figure>)}</div>
+    <div className="portraits">{[[c.brideName,c.bridePortrait,c.brideIntroduction],[c.groomName,c.groomPortrait,c.groomIntroduction]].map(([name,src,intro])=><figure key={src} className="reveal"><TemplePortrait src={src} name={name}/><figcaption><h3>{name}</h3><p>{intro}</p></figcaption></figure>)}</div>
   </section>
 }
 function Story(){
@@ -39,7 +60,16 @@ function Events(){
   return <section id="celebration" className="events-section panel"><Bouquet className="corner-br"/>{[invitation.event,...invitation.events].map(event=><article className="event-card ivory reveal" key={event.title+event.date}><span className="event-flourish" aria-hidden="true">❧</span><h2>Save the Date</h2><Divider/><p className="event-title">{event.title}</p><h3>{displayDate(event,true)}</h3><p className="time"><Icon name="clock"/>{displayTime(event)} onwards</p><Icon name="pin" size={25}/><h3>{event.venueName}</h3><p>{event.venueAddress}</p>{event.dressCode&&<p>Dress code · {event.dressCode}</p>}{event.mapUrl&&<a className="dark-button" target="_blank" rel="noreferrer" href={event.mapUrl}>Open in Google Maps <Icon name="right"/></a>}<Countdown event={event}/></article>)}</section>
 }
 function Message(){
-  return <section className="message ivory panel"><Bouquet className="corner-tl"/><Bouquet className="corner-br"/><div className="reveal"><p>With love and the blessings<br/>of our families</p><Divider/><blockquote>“We joyfully invite you to join us as we celebrate the beginning of our forever.”</blockquote><h2>{names}</h2><p className="message-date">{displayDate()}</p></div></section>
+  return <section className="message ivory panel"><Bouquet className="corner-tl"/><Bouquet className="corner-br"/><div className="reveal">
+    <svg className="wedding-rings" viewBox="0 0 100 54" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <g transform="rotate(-18 40 32)"><ellipse pathLength="1" cx="40" cy="32" rx="18" ry="16"/><path d="m34 11 4-5h5l4 5-7 6zM34 11h13"/></g>
+      <ellipse pathLength="1" cx="61" cy="31" rx="18" ry="16" transform="rotate(18 61 31)"/>
+    </svg>
+    <p>With love and the blessings<br/>of our families</p><Divider/>
+    <blockquote>{['“We joyfully invite you', 'to join us', 'as we celebrate', 'the beginning', 'of our forever.”'].map(phrase=>
+      <span key={phrase}><span className="message-phrase">{phrase}</span>{' '}</span>
+    )}</blockquote>
+    <h2>{names}</h2><p className="message-date">{displayDate()}</p></div></section>
 }
 
 async function copy(text:string){
@@ -61,7 +91,7 @@ function Closing({replay}:{replay:()=>void}){
       else {await copy(text+' '+url);setFeedback('Invitation copied and ready to share.')}
     }catch(e){if(!(e instanceof DOMException&&e.name==='AbortError'))setFeedback('Sharing is unavailable. You can copy this link: '+url)}
   }
-  return <footer id="closing" className="closing panel"><Bouquet className="corner-tl"/><Bouquet className="corner-br"/><p>Your presence will make our celebration even more special.</p><h2>{names}</h2><p>With love, we look forward to celebrating with you.</p><Divider/>
+  return <footer id="closing" className="closing panel"><Bouquet className="corner-tl"/><Bouquet className="corner-br"/><FoilMonogram initials={invitation.couple.initials}/><p>Your presence will make our celebration even more special.</p><h2>{names}</h2><p>With love, we look forward to celebrating with you.</p><Divider/>
     <div className="closing-actions">
       <button onClick={share}><Icon name="share"/>Share invitation</button>
       <button onClick={replay}><Icon name="replay"/>Replay invitation</button>
@@ -83,7 +113,12 @@ export function InvitationContent({replay,preview=false}:{replay:()=>void;previe
       element.classList.add('observed')
       observer.observe(element)
     })
-    const text = '.invitation .panel:not(.hero) :is(h2, h3, p, blockquote), .closing > :is(h2, p):not(.feedback)'
+    const text = [
+      '.spread .panel > h2', '.portraits figcaption > *', '.timeline h3', '.timeline p',
+      '.event-card h2', '.event-card .event-title', '.message blockquote', '.message h2',
+      '.form-paper > h2', '.form-paper > p', '.closing > h2', '.closing > p:not(.feedback)',
+      '.closing .foil-monogram', '.panel .divider'
+    ].join(', ')
     document.querySelectorAll(text).forEach(element => observer.observe(element))
     return ()=>observer.disconnect()
   },[preview])

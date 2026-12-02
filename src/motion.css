@@ -1,0 +1,94 @@
+:root {
+  --paper-ease: cubic-bezier(.16,.72,.26,1);
+  --press-time: 180ms;
+}
+
+.foil-monogram { display: block; width: clamp(68px, 11vmin, 100px); height: auto; margin-inline: auto; color: #94713c; }
+.foil-monogram text { font: 17px var(--script); }
+.closing .foil-monogram { color: var(--champagne); margin-bottom: 12px; }
+.invitation-insert .foil-monogram { width: clamp(60px, 12vmin, 110px); }
+.flap-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(to bottom, transparent 12%, #0b1913b3);
+}
+.event-card::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 5px;
+  border: 1px solid #a98a534d;
+  border-radius: 20px 3px;
+}
+.form-paper :is(input, textarea):focus-visible {
+  border-color: var(--champagne);
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .opening .flap-surface::after { animation: hinge-shade 1s .24s ease-in both; }
+  @keyframes hinge-shade { from { opacity: 0; } to { opacity: .85; } }
+  .invitation-insert .foil-monogram { animation: impress-seal .8s 1.45s var(--paper-ease) both, hush-prompt .38s 2.92s forwards; }
+  .foil-monogram.text-arrived { animation: impress-seal .95s var(--paper-ease) both; }
+  @keyframes impress-seal { from { opacity: .12; transform: scale(1.08) rotate(-4deg); } to { opacity: 1; transform: none; } }
+  .closing:has(.foil-monogram.text-arrived) .corner-br { animation: open-sprig 1.25s var(--paper-ease) both; }
+  @keyframes open-sprig { from { rotate: 4deg; opacity: .55; } }
+  .event-card.observed { transform-origin: center bottom; transform: perspective(1100px) rotateX(5deg) translateY(12px); }
+  .event-card.visible, .event-card:focus-within { transform: none; opacity: 1; }
+  .gallery-stage.visible .gallery-grid button { animation: mount-print .85s var(--paper-ease) backwards; }
+  .gallery-stage.visible .gallery-grid button:nth-child(2) { animation-delay: .09s; }
+  .gallery-stage.visible .gallery-grid button:nth-child(3) { animation-delay: .16s; }
+  @keyframes mount-print { from { opacity: .55; translate: 0 12px; rotate: -.9deg; } }
+  .lightbox[open]::backdrop { animation: dim-gallery .28s ease-out; }
+  @keyframes dim-gallery { from { opacity: 0; } }
+  .lightbox-content > img { animation: print-in .36s var(--paper-ease); }
+  @keyframes print-in { from { opacity: .55; scale: .985; } }
+  .countdown b { animation: typeset .28s var(--paper-ease); }
+  @keyframes typeset { from { opacity: .68; translate: 0 .08em; } }
+  :is(.round,.guest-stepper button,.gold-button,.dark-button) {
+    transition: scale var(--press-time) var(--paper-ease), background-color .25s, color .25s, transform .25s;
+  }
+  :is(.round,.guest-stepper button,.gold-button,.dark-button):enabled:active { scale: .96; }
+  .confirmation > span { animation: impress-seal .65s var(--paper-ease); }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .portrait-frame { transition: rotate .55s var(--paper-ease); }
+  .portraits figure:hover .portrait-frame { rotate: y 3deg; }
+  .portraits figure:nth-child(even):hover .portrait-frame { rotate: y -3deg; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portraits h3.text-arrived, .message h2.text-arrived, .closing h2.text-arrived {
+    animation: signature-settle .9s var(--paper-ease) both;
+  }
+  @keyframes signature-settle {
+    from { opacity: .32; transform: perspective(700px) translateY(.17em) rotateX(-10deg); }
+    to { opacity: 1; transform: none; }
+  }
+  .timeline h3.text-arrived, .event-title.text-arrived {
+    animation: story-ink .65s var(--paper-ease) both;
+  }
+  @keyframes story-ink {
+    from { opacity: .35; translate: -.32em 0; }
+  }
+  :is(.timeline, figcaption, .form-paper, .closing) p.text-arrived {
+    animation: lettering-in .65s .06s var(--paper-ease) backwards;
+  }
+  .message-phrase { display: inline-block; max-width: 100%; }
+  .text-arrived .message-phrase {
+    animation: unfold-phrase .7s var(--paper-ease) backwards;
+    animation-delay: var(--phrase-delay, 0ms);
+  }
+  .message blockquote > :nth-child(2) { --phrase-delay: 60ms; }
+  .message blockquote > :nth-child(3) { --phrase-delay: 120ms; }
+  .message blockquote > :nth-child(4) { --phrase-delay: 180ms; }
+  .message blockquote > :nth-child(5) { --phrase-delay: 240ms; }
+  @keyframes unfold-phrase {
+    from { opacity: .25; translate: 0 .28em; clip-path: inset(-.2em 0 24%); }
+    to { opacity: 1; translate: none; clip-path: inset(-.2em); }
+  }
+}
