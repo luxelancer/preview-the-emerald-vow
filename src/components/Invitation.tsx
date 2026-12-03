@@ -5,6 +5,7 @@ import { FiligreePortrait } from './FiligreePortrait'
 import { Gallery } from './Gallery'
 import { Rsvp } from './Rsvp'
 import { Venue } from './Venue'
+import '../sticky-stack.css'
 
 function Countdown({event=invitation.event}:{event?:Celebration}){
   const [now,setNow]=useState(Date.now)
@@ -100,6 +101,50 @@ function Closing({replay}:{replay:()=>void}){
 }
 
 export function InvitationContent({replay,preview=false}:{replay:()=>void;preview?:boolean}){
+  const stack = useRef<HTMLElement>(null)
+  useEffect(()=>{
+    const main = stack.current
+    if(preview || !main || !('ResizeObserver' in window))return
+
+    // The height determines when a chapter has scrolled far enough to pin.
+    // Measure only on layout changes, leaving scroll frames to the browser.
+    const observer = new ResizeObserver(entries=>{
+      for(const entry of entries){
+        const chapter = entry.target as HTMLElement
+        const height = entry.borderBoxSize?.[0]?.blockSize ?? chapter.offsetHeight
+        if(height > 0)chapter.style.setProperty('--chapter-height', `${height}px`)
+      }
+    })
+    for(const chapter of main.querySelectorAll(':scope > .panel, :scope > .spread, :scope > .spread > .panel')){
+      observer.observe(chapter,{box:'border-box'})
+    }
+
+    let focusFrame = 0
+    function keepFocusVisible(event: FocusEvent){
+      const control = event.target
+      if(!(control instanceof HTMLElement) ||
+          !control.matches(':is(a[href], button, input, select, textarea):focus-visible') ||
+          matchMedia('(prefers-reduced-motion: reduce)').matches)return
+
+      // Wait for the focused chapter to return to normal flow before checking its position.
+      cancelAnimationFrame(focusFrame)
+      focusFrame = requestAnimationFrame(()=>{
+        if(document.activeElement !== control)return
+        const rect = control.getBoundingClientRect()
+        const viewport = window.visualViewport
+        const top = viewport?.offsetTop ?? 0
+        const bottom = top + (viewport?.height ?? window.innerHeight)
+        if(rect.top < top || rect.bottom > bottom)control.scrollIntoView({block:'nearest',behavior:'instant'})
+      })
+    }
+    main.addEventListener('focusin', keepFocusVisible)
+    return ()=>{
+      observer.disconnect()
+      cancelAnimationFrame(focusFrame)
+      main.removeEventListener('focusin', keepFocusVisible)
+    }
+  },[preview])
+
   useEffect(()=>{
     if(preview||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return
     const observer = new IntersectionObserver(entries => {
@@ -124,8 +169,7 @@ export function InvitationContent({replay,preview=false}:{replay:()=>void;previe
     document.querySelectorAll(text).forEach(element => observer.observe(element))
     return ()=>observer.disconnect()
   },[preview])
-  return <>
-    <main className="invitation" inert={preview}>
+  return <main ref={stack} className={preview?'invitation':'invitation invitation-stack'} inert={preview}>
       <Hero/>
       {!preview && <>
         <div className="spread"><Couple/><Story/></div>
@@ -133,8 +177,7 @@ export function InvitationContent({replay,preview=false}:{replay:()=>void;previe
         <Venue/>
         <Message/>
         {invitation.rsvp.enabled && <Rsvp/>}
+        <Closing replay={replay}/>
       </>}
-    </main>
-    {!preview && <Closing replay={replay}/>}
-  </>
+  </main>
 }
