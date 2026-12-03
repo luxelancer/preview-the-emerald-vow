@@ -8,23 +8,6 @@
   background: var(--wine);
 }
 
-.sealed-site .masthead {
-  position: absolute;
-  top: max(12px, env(safe-area-inset-top));
-  right: max(14px, env(safe-area-inset-right));
-  height: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-.sealed-site .header-controls {
-  flex-direction: row-reverse;
-  gap: 12px;
-}
-:is(.sealed-site, .opening-site) .music {
-  width: 44px;
-  height: 44px;
-}
 .stationery {
   position: relative;
   display: block;
@@ -41,7 +24,6 @@
 .envelope-object {
   position: absolute;
   inset: 0;
-  perspective: max(950px, 140vh);
 }
 .back-paper, .pocket, .pocket-inner, .flap, .wax {
   position: absolute;
@@ -162,69 +144,38 @@
   background: linear-gradient(90deg, transparent, #d4b37d);
 }
 .envelope-rule::after { transform: rotate(180deg); }
-.invitation-insert {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: clamp(12px, 2vh, 22px);
-  padding: clamp(24px, 6vmin, 72px);
-  background: linear-gradient(115deg, #f8edda, #ead1aa);
-  color: #48301e;
-  box-shadow: 0 8px 18px #210b1266;
-  animation: lift-insert 1.35s .83s cubic-bezier(.23,.65,.26,1) both;
-}
-.invitation-insert::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--grain);
-  opacity: .22;
-  pointer-events: none;
-}
-.invitation-insert::after {
-  content: "";
-  position: absolute;
-  inset: clamp(8px, 1.6vmin, 20px);
-  border: 3px double #b89860;
-  border-radius: 8px;
-  pointer-events: none;
-}
-.insert-blessing { font: italic clamp(15px, 1.8vmin, 18px) var(--serif); }
-.insert-names { font: clamp(38px, 10vmin, 100px)/1.2 var(--script); }
-.invitation-insert > span { animation: hush-prompt .38s 2.92s both; }
-.insert-date { font: clamp(14px, 1.7vmin, 16px) var(--serif); }
-.insert-date::before {
-  content: "";
-  display: block;
-  width: 3em;
-  height: 1px;
-  margin: 0 auto .65em;
-  background: var(--gold);
-}
 .opening-site {
+  position: relative;
+  isolation: isolate;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  background: var(--wine);
 }
-.opening-site .masthead { z-index: auto; }
-.opening-site .header-controls {
-  position: fixed;
-  z-index: 12;
-  top: max(12px, env(safe-area-inset-top));
-  right: max(14px, env(safe-area-inset-right));
-  flex-direction: row-reverse;
-  gap: 12px;
-}
+
+/* Let the live announcement sit between the backing and the front pocket. */
 .cover.is-opening {
-  position: fixed;
-  z-index: 8;
+  position: absolute;
   inset: 0;
   background: transparent;
+  isolation: auto;
+  overflow: visible;
+  pointer-events: none;
 }
-.opening .envelope-object { animation: finish-envelope .72s 3.05s ease-in-out both; }
+.stationery.opening { isolation: auto; }
+.opening-site .hero {
+  z-index: 1;
+  transform-origin: center top;
+  animation: lift-announcement 3.15s linear both;
+}
+.pocket-lip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #c5a15a;
+  pointer-events: none;
+}
 .opening .envelope-message { animation: hush-prompt .24s ease-out both; }
 .opening .wax {
   pointer-events: none;
@@ -235,18 +186,22 @@
   animation: lift-flap 1.25s .24s cubic-bezier(.4,0,.2,1) both;
 }
 .opening .pocket {
-  animation: lower-pocket 1.4s 1.60s cubic-bezier(.43,0,.2,1) both;
+  animation: lower-pocket 1.67s 1.48s cubic-bezier(.43,0,.2,1) both;
 }
-.opening-site .hero-copy {
-  animation: settle-sheet .75s .55s cubic-bezier(.23,.7,.25,1) both;
-}
-@keyframes lift-insert {
-  from { transform: translateY(50%); }
-  to { transform: translateY(0); }
-}
-@keyframes finish-envelope {
-  from { opacity: 1; }
-  to { opacity: 0; }
+@keyframes lift-announcement {
+  0%, 21% {
+    transform: perspective(1100px) translateY(55dvh) scale(.86) rotateX(-4deg);
+    animation-timing-function: cubic-bezier(.22,.65,.27,1);
+  }
+  51% {
+    transform: perspective(1100px) translateY(10dvh) scale(.88) rotateX(-3deg);
+    animation-timing-function: cubic-bezier(.28,.6,.3,1);
+  }
+  83% {
+    transform: perspective(1100px) translateY(-5px) scale(.99);
+    animation-timing-function: ease-out;
+  }
+  100% { transform: none; }
 }
 @keyframes hush-prompt { to { opacity: 0; } }
 @keyframes release-seal {
@@ -255,14 +210,10 @@
   to { opacity: 0; transform: translate(-50%,-65%) rotate(-3deg); }
 }
 @keyframes lift-flap {
-  from { transform: rotateX(0); }
-  to { transform: rotateX(112deg); }
+  from { transform: perspective(max(950px, 140vh)) rotateX(0); }
+  to { transform: perspective(max(950px, 140vh)) rotateX(112deg); }
 }
 @keyframes lower-pocket {
   from { transform: translateY(0); }
   to { transform: translateY(102%); }
-}
-@keyframes settle-sheet {
-  from { transform: translateY(min(3vh, 24px)); }
-  to { transform: translateY(0); }
 }

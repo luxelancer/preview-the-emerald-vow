@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { invitation } from './data'
 import { Cover } from './components/Envelope'
-import { Brand, Icon } from './components/Ornaments'
+import { Icon } from './components/Ornaments'
 import { InvitationContent } from './components/Invitation'
 import './styles.css'
 import './envelope.css'
@@ -25,7 +25,19 @@ function Music({audio,play,error}: MusicProps){
     if(!player.paused){player.pause();return}
     play()
   }
-  return <><audio ref={audio} src={music.source} loop preload="none" onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}/><button className={'music round '+(playing?'playing':'')} onClick={toggle} aria-label={playing?'Pause music':'Play music'} title={playing?'Pause music':'Play music'} aria-pressed={playing}><Icon name="music" size={18}/></button><span className="music-error" role="status">{error}</span></>
+  const label = playing ? 'Pause music' : 'Play music'
+  return <>
+    <audio ref={audio} src={music.source} loop preload="none" onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}/>
+    <button className="music" onClick={toggle} aria-label={label} title={label} aria-pressed={playing}>
+      <Icon name="music" size={17}/>
+      {playing && <span className="music-notes" aria-hidden="true">
+        <Icon name="music" size={11}/>
+        <Icon name="music" size={9}/>
+        <Icon name="music" size={8}/>
+      </span>}
+    </button>
+    <span className="music-error" role="status">{error}</span>
+  </>
 }
 function App(){
   const audio=useRef<HTMLAudioElement>(null)
@@ -44,13 +56,6 @@ function App(){
     }
   }
   const [opened,setOpened]=useState(false),[opening,setOpening]=useState(false)
-  const [prepareHero,setPrepareHero]=useState(false)
-  useEffect(()=>{
-    if(!opening)return
-    // Paint the hero after the flap has lifted, before the paper dissolves.
-    const prepare=window.setTimeout(()=>setPrepareHero(true),2450)
-    return ()=>clearTimeout(prepare)
-  },[opening])
   const timer=useRef<number|undefined>(undefined),focusNext=useRef(false)
   useEffect(()=>()=>clearTimeout(timer.current),[])
   useEffect(()=>{
@@ -73,14 +78,14 @@ function App(){
   }
   function replay(){
     if(audio.current){audio.current.pause();audio.current.currentTime=0}
-    focusNext.current=true;setPrepareHero(false);setOpened(false)
+    focusNext.current=true;setOpened(false)
     history.replaceState(null,'',location.pathname+location.search)
   }
   return <div className={opened?'opened-site':opening?'opening-site':'sealed-site'}>
-    <header className="masthead">{(opened || opening) && <Brand/>}
-      <div className="header-controls"><Music audio={audio} play={playMusic} error={musicError}/></div>
-    </header>
-    {(opened || prepareHero) && <InvitationContent replay={replay} preview={opening}/>}
+    <div className="music-control">
+      <Music audio={audio} play={playMusic} error={musicError}/>
+    </div>
+    {(opened || opening) && <InvitationContent replay={replay} preview={opening}/>}
     {!opened && <Cover opening={opening} open={open} onOpened={enter}/>}
   </div>
 }

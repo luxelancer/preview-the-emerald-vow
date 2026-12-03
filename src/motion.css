@@ -3,10 +3,14 @@
   --press-time: 180ms;
 }
 
-.foil-monogram { display: block; width: clamp(68px, 11vmin, 100px); height: auto; margin-inline: auto; color: #94713c; }
-.foil-monogram text { font: 17px var(--script); }
-.closing .foil-monogram { color: var(--champagne); margin-bottom: 12px; }
-.invitation-insert .foil-monogram { width: clamp(60px, 12vmin, 110px); }
+.foil-monogram {
+  display: block;
+  width: clamp(100px, 15vmin, 136px);
+  height: auto;
+  margin: 0 auto 14px;
+  filter: drop-shadow(0 3px 4px #280b16a0);
+}
+.foil-monogram text { font: 19px var(--script); }
 .flap-surface::after {
   content: "";
   position: absolute;
@@ -32,7 +36,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .opening .flap-surface::after { animation: hinge-shade 1s .24s ease-in both; }
   @keyframes hinge-shade { from { opacity: 0; } to { opacity: .85; } }
-  .invitation-insert .foil-monogram { animation: impress-seal .8s 1.45s var(--paper-ease) both, hush-prompt .38s 2.92s forwards; }
   .foil-monogram.text-arrived { animation: impress-seal .95s var(--paper-ease) both; }
   @keyframes impress-seal { from { opacity: .12; transform: scale(1.08) rotate(-4deg); } to { opacity: 1; transform: none; } }
   .closing:has(.foil-monogram.text-arrived) .corner-br { animation: open-sprig 1.25s var(--paper-ease) both; }
@@ -62,21 +65,35 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .portraits h3.text-arrived, .message h2.text-arrived, .closing h2.text-arrived {
-    animation: signature-settle .9s var(--paper-ease) both;
+  .venue-copy.text-arrived h2,
+  :is(.spread, .form-paper) h2.text-arrived {
+    animation: heading-unfold .8s var(--paper-ease) backwards;
+  }
+  @keyframes heading-unfold {
+    from { opacity: .35; translate: 0 .26em; clip-path: inset(-.2em -.15em 60%); }
+    to { opacity: 1; translate: none; clip-path: inset(-.2em -.15em); }
+  }
+
+  .portraits figcaption.text-arrived h3, .message h2.text-arrived, .closing h2.text-arrived {
+    animation: signature-settle .9s var(--paper-ease) backwards;
   }
   @keyframes signature-settle {
     from { opacity: .32; transform: perspective(700px) translateY(.17em) rotateX(-10deg); }
     to { opacity: 1; transform: none; }
   }
-  .timeline h3.text-arrived, .event-title.text-arrived {
-    animation: story-ink .65s var(--paper-ease) both;
+  .timeline-copy.text-arrived h3, .event-title.text-arrived {
+    animation: story-ink .65s var(--paper-ease) backwards;
   }
   @keyframes story-ink {
-    from { opacity: .35; translate: -.32em 0; }
+    from { opacity: .38; translate: -.32em .12em; }
   }
-  :is(.timeline, figcaption, .form-paper, .closing) p.text-arrived {
-    animation: lettering-in .65s .06s var(--paper-ease) backwards;
+  .timeline-copy.text-arrived p,
+  .portraits figcaption.text-arrived p,
+  :is(.message, .form-paper, .closing) p.text-arrived {
+    animation: supporting-copy-in .68s .08s var(--paper-ease) backwards;
+  }
+  @keyframes supporting-copy-in {
+    from { opacity: .52; translate: 0 .42em; }
   }
   .message-phrase { display: inline-block; max-width: 100%; }
   .text-arrived .message-phrase {
@@ -91,4 +108,14 @@
     from { opacity: .25; translate: 0 .28em; clip-path: inset(-.2em 0 24%); }
     to { opacity: 1; translate: none; clip-path: inset(-.2em); }
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-filigree {
+    animation: turn-filigree 54s linear infinite paused;
+  }
+  .portrait-frame.in-view .portrait-filigree { animation-play-state: running; }
+}
+@keyframes turn-filigree {
+  to { transform: rotate(1turn); }
 }

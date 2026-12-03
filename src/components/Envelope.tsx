@@ -1,5 +1,5 @@
-import { Bouquet, FoilMonogram, Icon } from './Ornaments'
-import { displayDate, invitation, names } from '../data'
+import { Bouquet, Icon } from './Ornaments'
+import { invitation, names } from '../data'
 
 const flap = 'M2 3H598V169 Q592 190 562 189 Q550 212 518 207 Q499 231 468 224 Q443 250 412 242 Q391 269 354 261 Q323 277 300 302 Q277 277 246 261 Q209 269 188 242 Q157 250 132 224 Q101 231 82 207 Q50 212 38 189 Q8 190 2 169Z'
 type Props = { opening: boolean; open: () => void; onOpened: () => void }
@@ -35,17 +35,14 @@ export function Cover({ opening, open, onOpened }: Props) {
     <main className={'cover' + (opening ? ' is-opening' : '')} aria-label={names + ' invitation'} id="cover">
       <button id="cover-start" className={'stationery' + (opening ? ' opening' : '')}
         aria-label={'Open the invitation for ' + names} aria-disabled={opening} onClick={open}>
-        <span className="envelope-object" onAnimationEnd={event => {
-          if (event.target === event.currentTarget && event.animationName === 'finish-envelope') onOpened()
-        }}>
+        <span className="envelope-object">
           <span className="back-paper" />
-          {opening && <span className="invitation-insert" aria-hidden="true">
-            <FoilMonogram initials={invitation.couple.initials}/>
-            <span className="insert-blessing">Together with our families</span>
-            <span className="insert-names">{names}</span>
-            <span className="insert-date">{displayDate()}</span>
-          </span>}
-          <span className="pocket">
+          <span className="pocket" onAnimationEnd={event => {
+            if (event.target === event.currentTarget && event.animationName === 'lower-pocket') onOpened()
+          }}>
+            {opening && <svg className="pocket-lip" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 29 50 48 100 29" fill="none" stroke="currentColor" strokeWidth="3" vectorEffect="non-scaling-stroke"/>
+            </svg>}
             <span className="pocket-inner" />
             <Bouquet className="pocket-flower" />
             <span className="envelope-message">

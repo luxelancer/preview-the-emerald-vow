@@ -11,6 +11,12 @@ export interface Celebration {
   venueName: string
   venueAddress: string
   mapUrl: string
+  areaMap?: {
+    image: string
+    bounds: number[] // west, south, east, north in the artwork's Web Mercator projection
+    cityCoordinates?: number[] // latitude, longitude
+  }
+  venueCoordinates?: number[] // latitude, longitude
   dressCode: string
 }
 

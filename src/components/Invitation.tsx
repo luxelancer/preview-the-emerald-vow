@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { invitation, displayDate, displayTime, names, type Celebration } from '../data'
 import { Brand, Bouquet, Divider, FoilMonogram, Icon } from './Ornaments'
-import { TemplePortrait } from './TemplePortrait'
+import { FiligreePortrait } from './FiligreePortrait'
 import { Gallery } from './Gallery'
 import { Rsvp } from './Rsvp'
+import { Venue } from './Venue'
 
 function Countdown({event=invitation.event}:{event?:Celebration}){
   const [now,setNow]=useState(Date.now)
@@ -46,14 +47,14 @@ function Hero(){
 function Couple(){
   const c=invitation.couple
   return <section id="couple" className="panel couple-section"><Bouquet className="corner-tl"/><h2>Our Couple</h2><Divider/>
-    <div className="portraits">{[[c.brideName,c.bridePortrait,c.brideIntroduction],[c.groomName,c.groomPortrait,c.groomIntroduction]].map(([name,src,intro])=><figure key={src} className="reveal"><TemplePortrait src={src} name={name}/><figcaption><h3>{name}</h3><p>{intro}</p></figcaption></figure>)}</div>
+    <div className="portraits">{[[c.brideName,c.bridePortrait,c.brideIntroduction],[c.groomName,c.groomPortrait,c.groomIntroduction]].map(([name,src,intro])=><figure key={src} className="reveal"><FiligreePortrait src={src} name={name}/><Divider/><figcaption><h3>{name}</h3><p>{intro}</p></figcaption></figure>)}</div>
   </section>
 }
 function Story(){
   const icons=['heart','spark','flower','feather'] as const
   return <section id="story" className="story-section panel"><h2>Our Story</h2><Divider/><ol className="timeline">{invitation.story.map((item,i)=>{
     const photo=invitation.gallery[item.image]
-    return <li className="reveal" key={item.title}>{photo&&<div className="polaroid"><img src={photo.src} alt={photo.alt} width="200" height="240" loading="lazy"/></div>}<span className="milestone"><Icon name={icons[i%icons.length]}/></span><div><h3>{item.title}</h3><p>{item.text}</p></div></li>
+    return <li className="reveal" key={item.title}>{photo&&<div className="polaroid"><img src={photo.src} alt={photo.alt} width="200" height="240" loading="lazy"/></div>}<span className="milestone"><Icon name={icons[i%icons.length]}/></span><div className="timeline-copy"><h3>{item.title}</h3><p>{item.text}</p></div></li>
   })}</ol><Bouquet className="section-corner"/></section>
 }
 function Events(){
@@ -114,8 +115,9 @@ export function InvitationContent({replay,preview=false}:{replay:()=>void;previe
       observer.observe(element)
     })
     const text = [
-      '.spread .panel > h2', '.portraits figcaption > *', '.timeline h3', '.timeline p',
-      '.event-card h2', '.event-card .event-title', '.message blockquote', '.message h2',
+      '.spread .panel > h2', '.portraits figcaption', '.timeline-copy',
+      '.event-card h2', '.event-card .event-title', '.venue-copy',
+      '.message blockquote', '.message h2', '.message p:not(.message-date)',
       '.form-paper > h2', '.form-paper > p', '.closing > h2', '.closing > p:not(.feedback)',
       '.closing .foil-monogram', '.panel .divider'
     ].join(', ')
@@ -128,6 +130,7 @@ export function InvitationContent({replay,preview=false}:{replay:()=>void;previe
       {!preview && <>
         <div className="spread"><Couple/><Story/></div>
         <div className="spread"><Events/><Gallery/></div>
+        <Venue/>
         <Message/>
         {invitation.rsvp.enabled && <Rsvp/>}
       </>}

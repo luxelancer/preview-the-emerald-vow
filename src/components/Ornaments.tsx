@@ -1,3 +1,5 @@
+import { useId } from 'react'
+
 type IconName = 'hand'|'music'|'muted'|'right'|'left'|'down'|'envelope'|'heart'|'flower'|'calendar'|'gallery'|'feather'|'check'|'close'|'copy'|'share'|'replay'|'pin'|'clock'|'spark'|'expand'
 const paths:Record<IconName,React.ReactNode> = {
  hand:<><path d="M9 13V6a1.4 1.4 0 0 1 2.8 0v5-1a1.4 1.4 0 0 1 2.8 0v1a1.3 1.3 0 0 1 2.6 0v1.2a1.3 1.3 0 0 1 2.6 0v4c0 3.8-2.1 5.8-5.4 5.8h-1.2c-2 0-3.8-1.4-5.2-3.5l-3.4-5a1.5 1.5 0 0 1 2.2-1.9L9 14"/><path d="M5.3 7a5 5 0 1 1 10 0"/></>,
@@ -17,14 +19,31 @@ const paths:Record<IconName,React.ReactNode> = {
 }
 export function Icon({name,size=18}:{name:IconName,size?:number}) { return <svg width={size} height={size} viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg> }
 export function FoilMonogram({initials}:{initials:string}) {
-  const lobe = 'M40 42C28 40 23 30 25 22c9 1 15 11 15 20Zm0 0c-2-12 3-20 12-23 2 10-3 19-12 23Z'
-  return <svg className="foil-monogram" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor">
-    <g transform="translate(10 0)" strokeWidth=".9">
-      <circle cx="40" cy="55" r="31"/><circle cx="40" cy="55" r="27" strokeDasharray="1 3"/>
-      <path d="M11 55C2 36 15 20 28 16M69 55c9-19-4-35-17-39M36 16l4-5 4 5-4 5z"/>
-      <path d={lobe} transform="translate(-10 3) scale(.66)"/><path d={lobe} transform="translate(90 3) scale(-.66 .66)"/>
-    </g>
-    <text x="49" y="60" textAnchor="middle" fill="currentColor" stroke="none">{initials}</text>
+  const foil = useId()
+  const enamel = useId()
+  const gold = `url(#${foil})`
+  return <svg className="foil-monogram" viewBox="-59 -50 118 100" aria-hidden="true" fill="none" stroke={gold} strokeLinecap="round" strokeLinejoin="round">
+    <defs>
+      <linearGradient id={foil} gradientUnits="userSpaceOnUse" x1="-38" y1="-36" x2="38" y2="39">
+        <stop stopColor="#ae793f"/><stop offset=".29" stopColor="#f7dfa8"/><stop offset=".56" stopColor="#bc8e50"/><stop offset=".78" stopColor="#e9c480"/><stop offset="1" stopColor="#9d6c3a"/>
+      </linearGradient>
+      <radialGradient id={enamel} cx="35%" cy="20%" r="80%">
+        <stop stopColor="#843243"/><stop offset="1" stopColor="#46111f"/>
+      </radialGradient>
+    </defs>
+    <path d="M0-48c2 4 4 6 8 8-4 2-6 4-8 8-2-4-4-6-8-8 4-2 6-4 8-8Z"/>
+    <circle cy="-40" r="1.3" fill="#f7dfa8" stroke="none"/>
+    <circle cy="3" r="35" fill={`url(#${enamel})`} strokeWidth="1.6"/>
+    <circle cy="3" r="31.8" strokeWidth=".65"/>
+    <circle cy="3" r="29" strokeWidth="1.05" strokeDasharray=".01 2.55"/>
+    {[-1,1].map(side=><g key={side} transform={`scale(${side} 1)`}>
+      <path d="M14 39Q36 30 45 13Q57-8 44-26q-5-5-8-1-2 4 3 5" strokeWidth="1.15"/>
+      <path d="M28 31q-1-9 7-13 2 6-7 13Zm10-8q4-10 14-9-2 8-14 9Zm6-9q-8-6-2-14 5 4 2 14Zm4-8q1-11 8-14 3 7-8 14Zm1-9q-9-2-9-11 7 0 9 11Z"/>
+      <path d="M15 41q13-1 19-7m8-55q2-12 10-12-1 8-10 12"/>
+      <circle cx="26" cy="41" r="1.25" fill={gold} stroke="none"/>
+    </g>)}
+    <path d="M-4 43 0 39 4 43 0 47Z" fill={gold} stroke="none"/>
+    <text x="-1.5" y="9" textAnchor="middle" fill="#f2d397" stroke="none">{initials}</text>
   </svg>
 }
 export function Divider() {
