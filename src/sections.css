@@ -208,30 +208,8 @@
 }
 
 .wedding-rings { display: block; width: clamp(76px, 9vw, 108px); margin: 0 auto 14px; color: #966b34; }
-.blessing-petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.blessing-petals i { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-
-  :is(.opening-site, .opened-site) .blessing-petals i {
-    display: block;
-    position: absolute;
-    left: 12%;
-    top: 14%;
-    width: 10px;
-    height: 16px;
-    border-radius: 80% 8% 70% 24%;
-    background: linear-gradient(125deg, #bd7476, #842d45 68%, #c78988);
-    animation: drift-petal 3.2s .1s ease-in-out both;
-  }
-  .blessing-petals i:nth-child(2) { left: 83%; top: 24%; animation-delay: .45s; }
-  .blessing-petals i:nth-child(3) { left: 17%; top: 19%; width: 7px; height: 12px; animation-delay: .8s; }
-  @keyframes drift-petal {
-    0% { opacity: 0; transform: translate(-8px,-12px) rotate(-26deg); }
-    24% { opacity: .72; }
-    58% { transform: translate(18px,38px) rotate(34deg); }
-    100% { opacity: 0; transform: translate(4px,86px) rotate(76deg); }
-  }
 
   .divider.text-arrived svg { animation: foil-line .7s ease-out; }
   @keyframes foil-line { from { clip-path: inset(0 48%); } to { clip-path: inset(0); } }

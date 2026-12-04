@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { invitation, displayDate, displayTime, names, type Celebration } from '../data'
 import { Brand, Bouquet, Divider, FoilMonogram, Icon } from './Ornaments'
 import { FiligreePortrait } from './FiligreePortrait'
 import { Gallery } from './Gallery'
 import { Rsvp } from './Rsvp'
 import { Venue } from './Venue'
+import { RosePetals } from './RosePetals'
 import '../sticky-stack.css'
 
 function Countdown({event=invitation.event}:{event?:Celebration}){
@@ -35,11 +36,11 @@ function Countdown({event=invitation.event}:{event?:Celebration}){
   return <div ref={anchor} className="countdown" role="timer" aria-label={'Time until '+event.title}>{['Days','Hours','Minutes','Seconds'].map((label,i)=><span key={label}><b key={values[i]}>{String(values[i]).padStart(2,'0')}</b><small>{label}</small></span>)}</div>
 }
 
-function Hero(){
+function Hero({children}: {children?: ReactNode}){
   const {couple,event}=invitation
   return <section id="announcement" className="hero ivory panel" tabIndex={-1}>
     <Bouquet className="corner-tl"/><Bouquet className="corner-br"/>
-    <span className="blessing-petals" aria-hidden="true"><i/><i/><i/></span>
+    {children}
     <div className="hero-copy"><p>Together with our families</p><h1><span>{couple.brideName}</span><em>&amp;</em><span>{couple.groomName}</span></h1><p>Invite you to celebrate<br/> their {event.occasion}</p><Divider/><Countdown/>
     <div className="hero-details"><span><Icon name="calendar"/>{displayDate(event,true)}</span><span><Icon name="clock"/>{displayTime()} onwards</span><span><Icon name="pin"/>{event.city}</span></div>
     <a className="explore" href="#couple"><span><Icon name="down"/></span>Scroll to explore</a></div>
@@ -102,6 +103,7 @@ function Closing({replay}:{replay:()=>void}){
 
 export function InvitationContent({replay,preview=false}:{replay:()=>void;preview?:boolean}){
   const stack = useRef<HTMLElement>(null)
+  const petalRange = useRef<HTMLSpanElement>(null)
   useEffect(()=>{
     const main = stack.current
     if(preview || !main || !('ResizeObserver' in window))return
@@ -112,7 +114,9 @@ export function InvitationContent({replay,preview=false}:{replay:()=>void;previe
       for(const entry of entries){
         const chapter = entry.target as HTMLElement
         const height = entry.borderBoxSize?.[0]?.blockSize ?? chapter.offsetHeight
-        if(height > 0)chapter.style.setProperty('--chapter-height', `${height}px`)
+        if(height <= 0)continue
+        chapter.style.setProperty('--chapter-height', `${height}px`)
+        if(chapter.id==='announcement')main.style.setProperty('--announcement-height', `${height}px`)
       }
     })
     for(const chapter of main.querySelectorAll(':scope > .panel, :scope > .spread, :scope > .spread > .panel')){
@@ -170,7 +174,8 @@ export function InvitationContent({replay,preview=false}:{replay:()=>void;previe
     return ()=>observer.disconnect()
   },[preview])
   return <main ref={stack} className={preview?'invitation':'invitation invitation-stack'} inert={preview}>
-      <Hero/>
+      {!preview && <span className="rose-petal-range" ref={petalRange} aria-hidden="true"/>}
+      <Hero>{!preview && <RosePetals range={petalRange}/>}</Hero>
       {!preview && <>
         <div className="spread"><Couple/><Story/></div>
         <div className="spread"><Events/><Gallery/></div>

@@ -54,29 +54,49 @@
   .music-notes svg {
     position: absolute;
     inset: 0 auto auto 0;
-    animation: drift-music-note 8s cubic-bezier(.2,.55,.35,1) infinite both;
-    --note-x: -33px;
-    --note-y: -22px;
+    animation: drift-music-note 3.25s linear infinite both;
+    --note-x: -35px;
+    --note-y: -21px;
     --note-tilt: -17deg;
   }
   .music-notes svg:nth-child(2) {
     --note-x: -49px;
     --note-y: -8px;
     --note-tilt: 9deg;
-    animation-delay: .25s;
+    animation-delay: .65s;
   }
   .music-notes svg:nth-child(3) {
     --note-x: -38px;
     --note-y: 13px;
     --note-tilt: -10deg;
-    animation-delay: .53s;
+    animation-delay: 1.3s;
+  }
+  .music-notes svg:nth-child(4) {
+    --note-x: -43px;
+    --note-y: -16px;
+    --note-tilt: 4deg;
+    animation-delay: 1.95s;
+  }
+  .music-notes svg:nth-child(5) {
+    --note-x: -51px;
+    --note-y: 8px;
+    --note-tilt: -8deg;
+    animation-delay: 2.6s;
   }
   @keyframes drift-music-note {
-    0% { opacity: 0; transform: translate(-9px, -5px) scale(.65); }
-    8% { opacity: .64; }
-    30%, 100% {
+    0% {
       opacity: 0;
-      transform: translate(var(--note-x), var(--note-y)) rotate(var(--note-tilt)) scale(.85);
+      transform: translate(-9px, -5px) scale(.58);
+      animation-timing-function: ease-out;
+    }
+    22% { opacity: .65; }
+    45% {
+      transform: translate(calc(var(--note-x) * .55), calc(var(--note-y) * .38)) scale(.92);
+      animation-timing-function: ease-in-out;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--note-x), var(--note-y)) rotate(var(--note-tilt)) scale(.68);
     }
   }
 }

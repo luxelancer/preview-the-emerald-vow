@@ -34,6 +34,8 @@ function Music({audio,play,error}: MusicProps){
         <Icon name="music" size={11}/>
         <Icon name="music" size={9}/>
         <Icon name="music" size={8}/>
+        <Icon name="music" size={10}/>
+        <Icon name="music" size={8}/>
       </span>}
     </button>
     <span className="music-error" role="status">{error}</span>
