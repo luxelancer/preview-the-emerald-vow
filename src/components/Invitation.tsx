@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { invitation, displayDate, displayTime, names, type Celebration } from '../data'
 import { Brand, Bouquet, Divider, FoilMonogram, Icon } from './Ornaments'
 import { FiligreePortrait } from './FiligreePortrait'
@@ -46,10 +46,10 @@ function Hero({children}: {children?: ReactNode}){
     <a className="explore" href="#couple"><span><Icon name="down"/></span>Scroll to explore</a></div>
   </section>
 }
-function Couple(){
+function Couple({range}: {range: RefObject<HTMLSpanElement | null>}){
   const c=invitation.couple
   return <section id="couple" className="panel couple-section"><Bouquet className="corner-tl"/><h2>Our Couple</h2><Divider/>
-    <div className="portraits">{[[c.brideName,c.bridePortrait,c.brideIntroduction],[c.groomName,c.groomPortrait,c.groomIntroduction]].map(([name,src,intro])=><figure key={src} className="reveal"><FiligreePortrait src={src} name={name}/><Divider/><figcaption><h3>{name}</h3><p>{intro}</p></figcaption></figure>)}</div>
+    <div className="portraits">{[[c.brideName,c.bridePortrait,c.brideIntroduction],[c.groomName,c.groomPortrait,c.groomIntroduction]].map(([name,src,intro])=><figure key={src} className="reveal"><FiligreePortrait src={src} name={name} range={range}/><Divider/><figcaption><h3>{name}</h3><p>{intro}</p></figcaption></figure>)}</div>
   </section>
 }
 function Story(){
@@ -104,6 +104,7 @@ function Closing({replay}:{replay:()=>void}){
 export function InvitationContent({replay,preview=false}:{replay:()=>void;preview?:boolean}){
   const stack = useRef<HTMLElement>(null)
   const petalRange = useRef<HTMLSpanElement>(null)
+  const coupleRange = useRef<HTMLSpanElement>(null)
   useEffect(()=>{
     const main = stack.current
     if(preview || !main || !('ResizeObserver' in window))return
@@ -117,6 +118,7 @@ export function InvitationContent({replay,preview=false}:{replay:()=>void;previe
         if(height <= 0)continue
         chapter.style.setProperty('--chapter-height', `${height}px`)
         if(chapter.id==='announcement')main.style.setProperty('--announcement-height', `${height}px`)
+        if(chapter.id==='couple')main.style.setProperty('--couple-height', `${height}px`)
       }
     })
     for(const chapter of main.querySelectorAll(':scope > .panel, :scope > .spread, :scope > .spread > .panel')){
@@ -177,7 +179,8 @@ export function InvitationContent({replay,preview=false}:{replay:()=>void;previe
       {!preview && <span className="rose-petal-range" ref={petalRange} aria-hidden="true"/>}
       <Hero>{!preview && <RosePetals range={petalRange}/>}</Hero>
       {!preview && <>
-        <div className="spread"><Couple/><Story/></div>
+        <span className="rose-petal-range couple-petal-range" ref={coupleRange} aria-hidden="true"/>
+        <div className="spread"><Couple range={coupleRange}/><Story/></div>
         <div className="spread"><Events/><Gallery/></div>
         <Venue/>
         <Message/>

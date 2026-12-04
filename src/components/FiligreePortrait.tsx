@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
+import { RosePetals } from './RosePetals'
 
 const quarters = [0, 90, 180, 270]
 
-export function FiligreePortrait({src, name}: {src: string; name: string}) {
+export function FiligreePortrait({src, name, range}: {src: string; name: string; range: RefObject<HTMLSpanElement | null>}) {
   const frame = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -17,6 +18,7 @@ export function FiligreePortrait({src, name}: {src: string; name: string}) {
 
   return <div className="portrait-frame" ref={frame}>
     <img src={src} alt={name} width="460" height="600" loading="lazy"/>
+    <RosePetals range={range} portrait/>
     <svg className="portrait-filigree" viewBox="-116 -116 232 232" aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
       <circle r="83" strokeWidth="1.6"/>
       <circle r="87" className="filigree-copper" strokeWidth=".85"/>

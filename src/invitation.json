@@ -17,6 +17,8 @@
     "city": "Hyderabad",
     "venueName": "The Grand Celebration Hall",
     "venueAddress": "123 Celebration Lane, Hyderabad, Telangana",
+    "venueDescription": "",
+    "venueHighlights": [],
     "mapUrl": "",
     "areaMap": {
       "image": "/assets/maps/hyderabad.svg",

@@ -10,6 +10,8 @@ export interface Celebration {
   city: string
   venueName: string
   venueAddress: string
+  venueDescription?: string
+  venueHighlights?: string[]
   mapUrl: string
   areaMap?: {
     image: string

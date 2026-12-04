@@ -89,6 +89,7 @@
   }
   .timeline-copy.text-arrived p,
   .portraits figcaption.text-arrived p,
+  .venue-copy.text-arrived .venue-location,
   :is(.message, .form-paper, .closing) p.text-arrived {
     animation: supporting-copy-in .68s .08s var(--paper-ease) backwards;
   }

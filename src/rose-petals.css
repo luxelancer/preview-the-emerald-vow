@@ -6,64 +6,22 @@
   height: var(--announcement-height, 100svh);
   pointer-events: none;
 }
-.rose-petals { display: none; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .rose-petals {
-    display: block;
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    overflow: hidden;
-    pointer-events: none;
-    animation: show-rose-petals .9s ease-out both;
-  }
-  .rose-petal {
-    position: absolute;
-    left: var(--petal-left);
-    top: -35px;
-    width: var(--petal-size);
-    aspect-ratio: 52 / 56;
-    animation: rose-petal-fall var(--petal-duration) var(--petal-phase) linear infinite paused;
-  }
-  .rose-petal i {
-    display: block;
-    width: 100%;
-    height: 100%;
-    background: url('/assets/botanical/rose-petal.svg') center / contain no-repeat;
-    animation: rose-petal-turn var(--petal-duration) var(--petal-phase) ease-in-out infinite paused;
-  }
-  .rose-petals[data-visible="true"] :is(.rose-petal, .rose-petal i) { animation-play-state: running; }
-
-  @keyframes show-rose-petals { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes rose-petal-fall {
-    from { transform: translateY(0); }
-    to { transform: translateY(calc(var(--announcement-height, 100svh) + 55px)); }
-  }
-  @keyframes rose-petal-turn {
-    0% {
-      opacity: 0;
-      transform: perspective(150px) translate3d(0, 0, -16px) rotateX(32deg) rotateY(16deg) rotateZ(-24deg);
-    }
-    17% { opacity: var(--petal-opacity); }
-    34% {
-      transform: perspective(150px) translate3d(var(--petal-sway), 0, 12px) rotateX(-28deg)
-        rotateY(calc(78deg * var(--petal-turn))) rotateZ(calc(30deg * var(--petal-turn)));
-    }
-    64% {
-      transform: perspective(150px) translate3d(calc(var(--petal-sway) * -.55), 0, -9px) rotateX(24deg)
-        rotateY(calc(146deg * var(--petal-turn))) rotateZ(calc(-34deg * var(--petal-turn)));
-    }
-    85% { opacity: var(--petal-opacity); }
-    100% {
-      opacity: 0;
-      transform: perspective(150px) translate3d(calc(var(--petal-sway) * .38), 0, -16px) rotateX(-31deg)
-        rotateY(calc(225deg * var(--petal-turn))) rotateZ(calc(32deg * var(--petal-turn)));
-    }
-  }
+.rose-petals {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
 }
-
-@media (max-width: 640px) {
-  .rose-petal { width: calc(var(--petal-size) * .82); }
-  .rose-petal:nth-child(n+37) { display: none; }
+.couple-petal-range {
+  top: var(--announcement-height, 100svh);
+  height: var(--couple-height, 100svh);
+}
+.portrait-frame .rose-petals {
+  z-index: auto;
+  mask-image: radial-gradient(circle closest-side, transparent 49%, black 79%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rose-petals { display: none; }
 }
