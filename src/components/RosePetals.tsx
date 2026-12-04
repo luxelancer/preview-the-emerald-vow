@@ -1,9 +1,9 @@
-import { useEffect, useRef, type RefObject } from 'react'
+import { useEffect, useRef } from 'react'
 import '../rose-petals.css'
 
 const tau = Math.PI * 2
 
-function makePetals(count: number, portrait: boolean) {
+function makePetals(count: number) {
   return Array.from({ length: count }, (_, i) => {
     const left = i % 2 === 0
     const depth = Math.random()
@@ -12,8 +12,8 @@ function makePetals(count: number, portrait: boolean) {
       delay: .24 + (left ? 0 : .14) + Math.random() ** 2.3 * 3.3,
       period: 4.4 + Math.random() * .65,
       originY: .70 + Math.random() * .055,
-      reach: portrait ? .09 + Math.random() * .22 : .18 + Math.random() * .77,
-      lift: portrait ? .58 + Math.random() * 1.25 : .63 + Math.random() * 1.66,
+      reach: .18 + Math.random() * .77,
+      lift: .63 + Math.random() * 1.66,
       settle: .28 + Math.random() * .24,
       size: 5 + 14 * depth,
       opacity: .54 + depth * .37,
@@ -25,38 +25,38 @@ function makePetals(count: number, portrait: boolean) {
   })
 }
 
-export function RosePetals({range, portrait = false}: {
-  range: RefObject<HTMLSpanElement | null>
-  portrait?: boolean
-}) {
+export function RosePetals() {
   const surface = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
     const canvas = surface.current
-    const area = range.current
     const context = canvas?.getContext('2d')
-    if (!canvas || !context || !area) return
+    if (!canvas || !context) return
 
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    const count = portrait ? 26 : window.innerWidth < 641 ? 124 : 208
-    const petals = makePetals(count, portrait)
+    const petals = makePetals(window.innerWidth < 641 ? 124 : 208)
     // Rasterize the layered SVG once, then reuse the tiny stamp for every fold.
     const stamp = document.createElement('canvas')
     stamp.width = stamp.height = 56
     const image = new Image()
     let ready = false
-    const visible = new Set<Element>()
+    let inView = false
     let elapsed = 0
     let previousTime: number | undefined
     let frame = 0
     let width = 0
     let height = 0
     let ratio = 1
+    let scale = 1
+    let petalScale = 1
 
     function resize() {
       if (!canvas) return
       width = canvas.clientWidth
       height = canvas.clientHeight
+      // Keep the same visual coverage when the sweep fits inside a smaller frame.
+      scale = Math.min(1, Math.sqrt((width * height) / (window.innerWidth * window.innerHeight)))
+      petalScale = scale * (window.innerWidth < 641 ? .77 : 1)
       ratio = Math.min(window.devicePixelRatio || 1, 2)
       canvas.width = Math.round(width * ratio)
       canvas.height = Math.round(height * ratio)
@@ -78,7 +78,7 @@ export function RosePetals({range, portrait = false}: {
         // A quick inward toss loses horizontal speed as gravity takes over.
         const drag = (1 - Math.exp(-1.9 * age)) / 1.9
         const flutter = age * p.flutter + p.phase
-        const drift = Math.sin(flutter) * Math.min(age, 1) * 8
+        const drift = Math.sin(flutter) * Math.min(age, 1) * 8 * scale
         const travel = width * (-.022 + p.reach * 1.9 * drag) + drift
         const x = p.left ? travel : width - travel
         const y = height * (p.originY - p.lift * drag + p.settle * (age - drag))
@@ -86,7 +86,7 @@ export function RosePetals({range, portrait = false}: {
 
         const tilt = p.phase + p.spin * drag + .64 * Math.sin(flutter)
         const fold = Math.cos(flutter)
-        const size = p.size * (portrait ? .55 : width < 641 ? .77 : 1)
+        const size = p.size * petalScale
         const across = size * (.16 + .84 * Math.abs(fold)) * Math.sign(fold)
         const cos = Math.cos(tilt), sin = Math.sin(tilt)
         context.globalAlpha = p.opacity * Math.min(1, age / .12, (p.life - age) / .68)
@@ -105,20 +105,15 @@ export function RosePetals({range, portrait = false}: {
         elapsed = 0
         context?.setTransform(1, 0, 0, 1, 0, 0)
         context?.clearRect(0, 0, width * ratio, height * ratio)
-      } else if (ready && visible.size === 2 && !document.hidden) {
+      } else if (ready && inView && !document.hidden) {
         frame = requestAnimationFrame(draw)
       }
     }
 
-    // Both the canvas and its chapter's unpinned scroll range must be on screen.
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) visible.add(entry.target)
-        else visible.delete(entry.target)
-      }
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting
       sync()
     })
-    observer.observe(area)
     observer.observe(canvas)
     const sizes = new ResizeObserver(resize)
     sizes.observe(canvas)
@@ -139,7 +134,7 @@ export function RosePetals({range, portrait = false}: {
       document.removeEventListener('visibilitychange', sync)
       motion.removeEventListener('change', sync)
     }
-  }, [range, portrait])
+  }, [])
 
   return <canvas ref={surface} className="rose-petals" aria-hidden="true"/>
 }

@@ -65,7 +65,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .venue-copy.text-arrived h2,
+  .venue-copy.text-arrived .venue-name,
   :is(.spread, .form-paper) h2.text-arrived {
     animation: heading-unfold .8s var(--paper-ease) backwards;
   }

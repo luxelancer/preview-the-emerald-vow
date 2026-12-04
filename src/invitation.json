@@ -22,7 +22,7 @@
     "mapUrl": "",
     "areaMap": {
       "image": "/assets/maps/hyderabad.svg",
-      "bounds": [78.371, 17.345, 78.558, 17.478],
+      "bounds": [78.371, 17.309, 78.558, 17.478],
       "cityCoordinates": [17.360592, 78.474054]
     },
     "dressCode": ""

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { invitation, displayDate, displayTime, names, type Celebration } from '../data'
 import { Brand, Bouquet, Divider, FoilMonogram, Icon } from './Ornaments'
 import { FiligreePortrait } from './FiligreePortrait'
@@ -6,7 +6,6 @@ import { Gallery } from './Gallery'
 import { Rsvp } from './Rsvp'
 import { Venue } from './Venue'
 import { RosePetals } from './RosePetals'
-import '../sticky-stack.css'
 
 function Countdown({event=invitation.event}:{event?:Celebration}){
   const [now,setNow]=useState(Date.now)
@@ -46,10 +45,10 @@ function Hero({children}: {children?: ReactNode}){
     <a className="explore" href="#couple"><span><Icon name="down"/></span>Scroll to explore</a></div>
   </section>
 }
-function Couple({range}: {range: RefObject<HTMLSpanElement | null>}){
+function Couple(){
   const c=invitation.couple
   return <section id="couple" className="panel couple-section"><Bouquet className="corner-tl"/><h2>Our Couple</h2><Divider/>
-    <div className="portraits">{[[c.brideName,c.bridePortrait,c.brideIntroduction],[c.groomName,c.groomPortrait,c.groomIntroduction]].map(([name,src,intro])=><figure key={src} className="reveal"><FiligreePortrait src={src} name={name} range={range}/><Divider/><figcaption><h3>{name}</h3><p>{intro}</p></figcaption></figure>)}</div>
+    <div className="portraits">{[[c.brideName,c.bridePortrait,c.brideIntroduction],[c.groomName,c.groomPortrait,c.groomIntroduction]].map(([name,src,intro])=><figure key={src} className="reveal"><FiligreePortrait src={src} name={name}/><Divider/><figcaption><h3>{name}</h3><p>{intro}</p></figcaption></figure>)}</div>
   </section>
 }
 function Story(){
@@ -102,55 +101,6 @@ function Closing({replay}:{replay:()=>void}){
 }
 
 export function InvitationContent({replay,preview=false}:{replay:()=>void;preview?:boolean}){
-  const stack = useRef<HTMLElement>(null)
-  const petalRange = useRef<HTMLSpanElement>(null)
-  const coupleRange = useRef<HTMLSpanElement>(null)
-  useEffect(()=>{
-    const main = stack.current
-    if(preview || !main || !('ResizeObserver' in window))return
-
-    // The height determines when a chapter has scrolled far enough to pin.
-    // Measure only on layout changes, leaving scroll frames to the browser.
-    const observer = new ResizeObserver(entries=>{
-      for(const entry of entries){
-        const chapter = entry.target as HTMLElement
-        const height = entry.borderBoxSize?.[0]?.blockSize ?? chapter.offsetHeight
-        if(height <= 0)continue
-        chapter.style.setProperty('--chapter-height', `${height}px`)
-        if(chapter.id==='announcement')main.style.setProperty('--announcement-height', `${height}px`)
-        if(chapter.id==='couple')main.style.setProperty('--couple-height', `${height}px`)
-      }
-    })
-    for(const chapter of main.querySelectorAll(':scope > .panel, :scope > .spread, :scope > .spread > .panel')){
-      observer.observe(chapter,{box:'border-box'})
-    }
-
-    let focusFrame = 0
-    function keepFocusVisible(event: FocusEvent){
-      const control = event.target
-      if(!(control instanceof HTMLElement) ||
-          !control.matches(':is(a[href], button, input, select, textarea):focus-visible') ||
-          matchMedia('(prefers-reduced-motion: reduce)').matches)return
-
-      // Wait for the focused chapter to return to normal flow before checking its position.
-      cancelAnimationFrame(focusFrame)
-      focusFrame = requestAnimationFrame(()=>{
-        if(document.activeElement !== control)return
-        const rect = control.getBoundingClientRect()
-        const viewport = window.visualViewport
-        const top = viewport?.offsetTop ?? 0
-        const bottom = top + (viewport?.height ?? window.innerHeight)
-        if(rect.top < top || rect.bottom > bottom)control.scrollIntoView({block:'nearest',behavior:'instant'})
-      })
-    }
-    main.addEventListener('focusin', keepFocusVisible)
-    return ()=>{
-      observer.disconnect()
-      cancelAnimationFrame(focusFrame)
-      main.removeEventListener('focusin', keepFocusVisible)
-    }
-  },[preview])
-
   useEffect(()=>{
     if(preview||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return
     const observer = new IntersectionObserver(entries => {
@@ -175,12 +125,10 @@ export function InvitationContent({replay,preview=false}:{replay:()=>void;previe
     document.querySelectorAll(text).forEach(element => observer.observe(element))
     return ()=>observer.disconnect()
   },[preview])
-  return <main ref={stack} className={preview?'invitation':'invitation invitation-stack'} inert={preview}>
-      {!preview && <span className="rose-petal-range" ref={petalRange} aria-hidden="true"/>}
-      <Hero>{!preview && <RosePetals range={petalRange}/>}</Hero>
+  return <main className="invitation" inert={preview}>
+      <Hero>{!preview && <RosePetals/>}</Hero>
       {!preview && <>
-        <span className="rose-petal-range couple-petal-range" ref={coupleRange} aria-hidden="true"/>
-        <div className="spread"><Couple range={coupleRange}/><Story/></div>
+        <div className="spread"><Couple/><Story/></div>
         <div className="spread"><Events/><Gallery/></div>
         <Venue/>
         <Message/>

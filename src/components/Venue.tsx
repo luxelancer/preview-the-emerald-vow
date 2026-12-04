@@ -1,5 +1,5 @@
 import { invitation } from '../data'
-import { Divider, Icon } from './Ornaments'
+import { Bouquet, Divider, Icon } from './Ornaments'
 import { VenueMap } from './VenueMap'
 
 export function Venue() {
@@ -11,13 +11,17 @@ export function Venue() {
   const mapLink = mapUrl || `https://www.google.com/maps/dir/?${new URLSearchParams({api: '1', destination})}`
 
   return <section id="venue" className="venue-section panel" aria-labelledby="venue-heading">
-    <div className={`venue-layout${areaMap ? ' has-map' : ''}`}>
+    <Bouquet className="corner-tl"/><Bouquet className="corner-br"/>
+    <header className="venue-heading">
+      <h2 id="venue-heading">Venue &amp; Directions</h2>
+      <Divider/>
+    </header>
+    <div className={`venue-layout ivory${areaMap ? ' has-map' : ''}`}>
       <div className="venue-copy">
-        <h2 id="venue-heading">Venue &amp; Directions</h2>
+        <Icon name="pin" size={24}/>
         <h3 className="venue-name">{venueName || city}</h3>
         <Divider/>
         <address className="venue-location">
-          <Icon name="pin" size={16}/>
           <span>{venueAddress || city}</span>
         </address>
         {!hasVenue && <p className="venue-status" id="venue-status">Sample venue · Directions open {city}</p>}
@@ -25,11 +29,13 @@ export function Venue() {
         {!!venueHighlights?.length && <ul className="venue-highlights" aria-label="Venue amenities">
           {venueHighlights.map(highlight => <li key={highlight}>{highlight}</li>)}
         </ul>}
+      </div>
+      <div className="venue-route">
+        {areaMap && <VenueMap map={areaMap} city={city} venueName={venueName} coordinates={venueCoordinates}/>}
         <a className="venue-directions" href={mapLink} target="_blank" rel="noreferrer" aria-describedby={hasVenue ? undefined : 'venue-status'}>
           Directions
         </a>
       </div>
-      {areaMap && <VenueMap map={areaMap} city={city} venueName={venueName} coordinates={venueCoordinates}/>}
     </div>
   </section>
 }
